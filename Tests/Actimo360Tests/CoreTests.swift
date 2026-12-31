@@ -67,3 +67,15 @@ struct ContentTests {
         #expect(["a", "b"].removing(["a", "missing"]) == ["b"])
     }
 }
+
+struct NavigationPolicyTests {
+    @Test func onlyThePageItselfAndTheFrameStayInTheWebView() {
+        #expect(!opensInAnotherApp(scheme: "https", target: .mainFrame, isPageLoad: true))
+        #expect(opensInAnotherApp(scheme: "https", target: .mainFrame, isPageLoad: false))
+        #expect(opensInAnotherApp(scheme: "https", target: .newWindow, isPageLoad: false))
+        #expect(!opensInAnotherApp(scheme: "https", target: .subframe, isPageLoad: false))
+        for scheme in ["tel", "mailto", "whatsapp"] {
+            #expect(opensInAnotherApp(scheme: scheme, target: .subframe, isPageLoad: false))
+        }
+    }
+}
