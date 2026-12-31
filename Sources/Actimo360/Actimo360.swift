@@ -1,4 +1,12 @@
-/// The entry point of the SDK.
+/// ```
+/// let helpCenter = try Actimo360(websiteUrl: "https://shop.com")
+///     .helpCenter(tenantSlug: "my-company", portalId: "...", treeId: "...")
+///     .user(User(email: "alex@example.com"))
+///     .token { await auth.accessToken() }
+///     .onRefreshToken { try await auth.refresh() }
+///
+/// helpCenter.mount(container).render()
+/// ```
 public struct Actimo360: Sendable {
     let config: SdkConfig
 
@@ -18,6 +26,20 @@ public struct Actimo360: Sendable {
     init(config: SdkConfig) {
         self.config = config
     }
+
+    #if canImport(UIKit)
+    /// Creates a new ``HelpCenter``.
+    ///
+    /// - Parameters:
+    ///   - tenantSlug: your company's short name in Actimo360.
+    ///   - portalId: the id of the portal to open.
+    ///   - treeId: the id of the tree that holds the topics to show.
+    @MainActor
+    public func helpCenter(tenantSlug: String, portalId: String, treeId: String) throws -> HelpCenter {
+        let content = try HelpCenterContent.validated(tenantSlug: tenantSlug, portalId: portalId, treeId: treeId)
+        return HelpCenter(config: config, content: content)
+    }
+    #endif
 }
 
 /// A setting given to the SDK is not usable.
