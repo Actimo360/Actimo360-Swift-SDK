@@ -48,3 +48,22 @@ struct SdkConfigTests {
         #expect(!config.isHelpCenter(url: "https://example.com/missing-image"))
     }
 }
+
+struct ContentTests {
+    @Test func blankIdsAreRefused() {
+        #expect(throws: Actimo360Error(message: "tenantSlug must not be blank")) {
+            try HelpCenterContent.validated(tenantSlug: "", portalId: "portal", treeId: "tree")
+        }
+        #expect(throws: Actimo360Error(message: "portalId must not be blank")) {
+            try HelpCenterContent.validated(tenantSlug: "company", portalId: " ", treeId: "tree")
+        }
+        #expect(throws: Actimo360Error(message: "treeId must not be blank")) {
+            try HelpCenterContent.validated(tenantSlug: "company", portalId: "portal", treeId: "")
+        }
+    }
+
+    @Test func tagsKeepTheirOrderAndAreNotRepeated() {
+        #expect(["a"].adding(["b", "a", "b"]) == ["a", "b"])
+        #expect(["a", "b"].removing(["a", "missing"]) == ["b"])
+    }
+}

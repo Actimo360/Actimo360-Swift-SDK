@@ -9,7 +9,10 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "Actimo360"
+            name: "Actimo360",
+            resources: [
+                .copy("Resources/actimo360_help_center.html"),
+            ]
         ),
         .testTarget(name: "Actimo360Tests", dependencies: ["Actimo360"]),
     ]
