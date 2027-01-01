@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        html, body, #help-center { height: 100%; margin: 0; }
+    </style>
+</head>
+<body>
+<div id="help-center"></div>
+<script>
+    const app = window.Actimo360Native;
+    const pendingQuestions = new Map();
+    let lastQuestionId = 0;
+
+    const send = (message) => app.postMessage(JSON.stringify(message));
+
+    const ask = (what) => new Promise((resolve, reject) => {
+        const id = ++lastQuestionId;
+        pendingQuestions.set(id, { resolve, reject });
+        send({ type: 'ask', id, what });
+    });
+
+    const receiveAnswer = ({ id, value, error }) => {
+        const question = pendingQuestions.get(id);
+        pendingQuestions.delete(id);
+        if (error) question.reject(new Error(error));
+        else question.resolve(value ?? null);
+    };
+
+    const showHelpCenter = ({ serverAddress, config }) => {
+        window.addEventListener('message', ({ origin, data }) => {
+            if (origin === serverAddress && data?.type === 'HC_EMBED_READY') send({ type: 'ready' });
+        });
+
+        const loader = document.createElement('script');
+        loader.id = 'hc-loader-script';
+        loader.src = `${serverAddress}/sdk/loader.js`;
+        loader.onerror = () => send({ type: 'error' });
+        loader.onload = () => window.HelpCenter('render', {
+            ...config,
+            mount: '#help-center',
+            token: () => ask('token'),
+            refreshToken: () => ask('refreshToken'),
+            onRefreshToken: () => ask('newToken'),
+        });
+        document.head.appendChild(loader);
+    };
+
+    app.onmessage = ({ data }) => {
+        const message = JSON.parse(data);
+        if (message.type === 'config') showHelpCenter(message);
+        if (message.type === 'answer') receiveAnswer(message);
+    };
+
+    send({ type: 'start' });
+</script>
+</body>
+</html>
