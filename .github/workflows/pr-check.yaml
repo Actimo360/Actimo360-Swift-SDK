@@ -27,3 +27,14 @@ jobs:
 
       - name: Run Tests
         run: swift test -v
+
+  ios-test:
+    name: iOS Simulator Test
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test on an iOS simulator
+        run: |
+          device=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9]+[^(]*' | sed 's/ *$//')
+          xcodebuild test -scheme Actimo360 -destination "platform=iOS Simulator,name=$device"
